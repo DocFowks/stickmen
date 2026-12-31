@@ -1,0 +1,107 @@
+/* La rue : un décor de nos jeux vu de face, un panneau d'affichage par jeu accroché aux façades, des passants sur le trottoir. */
+@font-face { font-family: "Baloo 2"; src: url("baloo2.ttf") format("truetype"); font-weight: 400 800; font-display: swap; }
+
+:root {
+	--tar: #10182b;      /* bitume de nos menus */
+	--ink: #0a0f1c;      /* le cerne */
+	--paint: #ffc928;    /* jaune de chantier */
+	--paper: #f7f3e6;
+	--enamel: #1d4a99;   /* plaque de rue */
+	--sky: #a9c6d6;
+	--line: 4px;
+	--walk: 27vh;        /* du bas de l'écran au pied des façades */
+	--board: clamp(280px, min(27vw, 50vh), 540px);
+}
+* { box-sizing: border-box; margin: 0; }
+html { height: 100%; background: var(--sky); }
+body {
+	height: 100dvh; overflow: hidden; position: relative;
+	font: 500 1.0625rem/1.35 "Baloo 2", system-ui, sans-serif; color: var(--paper);
+	background: var(--sky);
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 4px solid var(--paint); outline-offset: 4px; }
+
+/* --- En-tête : la plaque de la rue --- */
+header {
+	position: absolute; z-index: 5; inset: 0 0 auto; padding: 20px max(24px, env(safe-area-inset-left));
+	display: flex; align-items: center; gap: 20px; pointer-events: none;
+}
+header > * { pointer-events: auto; }
+.plate {
+	font-size: clamp(1.6rem, 3.1vw, 2.6rem); font-weight: 800; line-height: 1; padding: .34em .6em .26em;
+	background: var(--enamel); border: 3px solid var(--paper); border-radius: 8px;
+	box-shadow: 0 0 0 var(--line) var(--ink), 0 6px 0 var(--line) rgb(10 15 28 / .35);
+}
+.motto { color: var(--ink); font-weight: 600; font-size: 1.15rem; text-wrap: balance; }
+.tongue, footer button {
+	background: var(--tar); border: 0; border-radius: 6px; padding: .35em .9em .25em; font-weight: 600; min-height: 40px;
+}
+.tongue { margin-left: auto; }
+.tongue:hover, footer button:hover { background: #22304f; }
+
+/* --- La rue --- */
+main { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; outline: 0; }
+main::-webkit-scrollbar { display: none; }
+.ground {
+	position: relative; height: 100%; min-width: 100%; width: max-content;
+	background: url("img/street.webp") left 50% bottom 0 / auto 100% repeat-x;
+}
+#walkers { position: absolute; left: 0; bottom: 0; pointer-events: none; }
+#boards {
+	list-style: none; height: 100%; padding: 104px 3vw var(--walk);
+	display: flex; justify-content: space-evenly; align-items: center; gap: clamp(28px, 4vw, 72px);
+}
+
+/* --- Un panneau d'affichage --- */
+.board { width: var(--board); flex: none; scroll-snap-align: center; position: relative; }
+.board a { display: block; color: inherit; text-decoration: none; background: var(--tar); border: var(--line) solid var(--ink); border-radius: 6px; box-shadow: 0 10px 0 rgb(10 15 28 / .28); transition: transform .18s cubic-bezier(.2, .8, .3, 1.4); }
+.board a:hover, .board a:focus-visible { transform: translateY(-6px); }
+.board a:active { transform: translateY(2px); }
+/* les deux fixations dans le mur */
+.board::before, .board::after { content: ""; position: absolute; z-index: -1; top: -22px; width: 12px; height: 40px; background: #46536f; border: 3px solid var(--ink); }
+.board::before { left: 18%; } .board::after { right: 18%; }
+.cover { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: var(--line) solid var(--ink); background: #22304f; }
+.cover img, .cover video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.cover video { opacity: 0; transition: opacity .2s; }
+.board a.live video { opacity: 1; }
+.kind { font-weight: 600; color: #b9c6e2; font-size: .98rem; }
+.words { padding: 12px 18px 16px; }
+.words h2 { font-size: clamp(1.4rem, 1.9vw, 1.9rem); font-weight: 800; line-height: 1.1; }
+.pitch { margin-top: 6px; min-height: 4.05em; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.modes { color: #b9c6e2; font-size: .98rem; line-height: 1.2; }
+.play {
+	flex: none; background: var(--paint); color: var(--ink); font-weight: 800; font-size: 1.2rem; line-height: 1;
+	padding: .55em 1.25em .42em; clip-path: polygon(9% 0, 100% 0, 91% 100%, 0 100%);
+}
+.board a:hover .play, .board a:focus-visible .play { background: #ffe07a; }
+
+/* --- Bas de page --- */
+footer {
+	position: absolute; z-index: 5; inset: auto 0 0; padding: 0 max(24px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-bottom));
+	display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 1rem;
+}
+footer p { text-shadow: 0 1px 0 var(--ink), 0 0 6px var(--ink); }
+
+dialog { margin: auto; max-width: min(56ch, calc(100vw - 32px)); padding: 24px 28px; border: var(--line) solid var(--ink); border-radius: 8px; background: var(--tar); color: var(--paper); }
+dialog::backdrop { background: rgb(10 15 28 / .6); }
+dialog h2 { font-size: 1.6rem; } dialog p { margin: 10px 0; } dialog a { color: var(--paint); }
+dialog button { background: var(--paint); color: var(--ink); border: 0; font-weight: 700; padding: .45em 1.2em .35em; border-radius: 6px; }
+.lost { position: absolute; inset: 40% 0 auto; text-align: center; color: var(--ink); }
+
+@media (min-aspect-ratio: 23/10) { .ground { background-size: cover; } } /* écran très large : la rue ne se répète pas */
+
+@media (max-width: 760px) {
+	:root { --board: min(82vw, 58vh, 420px); --walk: 21vh; }
+	header { flex-wrap: wrap; gap: 6px 14px; padding: 14px 16px; }
+	.motto { order: 3; flex-basis: 100%; font-size: 1.02rem; }
+	#boards { padding-inline: 9vw; justify-content: flex-start; gap: 7vw; padding-top: 112px; }
+	main { scroll-snap-type: x mandatory; }
+	footer { padding-inline: 16px; font-size: .95rem; }
+}
+@media (max-height: 620px) and (min-width: 761px) {
+	:root { --board: clamp(240px, 27vw, 340px); --walk: 15vh; }
+	#boards { padding-top: 76px; } .pitch { display: none; } header { padding-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .board a, .cover video { transition: none; } }

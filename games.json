@@ -1,0 +1,41 @@
+{
+	"games": [
+		{
+			"id": "nouveau-en-ville",
+			"url": "/nouveau-en-ville-web/",
+			"title": "Nouveau en ville",
+			"kind": { "fr": "Aventure et bagarre", "en": "Adventure and brawling" },
+			"pitch": {
+				"fr": "Tu descends du bus avec une valise et 60 $. Trouve un toit, un travail, des amis, et règle le reste à ta façon.",
+				"en": "You step off the bus with a suitcase and $60. Find a room, a job, some friends, and settle the rest your own way."
+			},
+			"modes": ["solo"],
+			"state": "demo",
+			"film": true
+		},
+		{
+			"id": "deviation",
+			"url": "/deviation-web/",
+			"title": "Déviation",
+			"kind": { "fr": "Tower defense à labyrinthe", "en": "Maze tower defense" },
+			"pitch": {
+				"fr": "La foule prend toujours le chemin le plus court. Pose tes tours en travers, et allonge le détour.",
+				"en": "The crowd always takes the shortest way. Build your towers across it, and make the detour longer."
+			},
+			"modes": ["solo", "coop", "duel", "online"],
+			"film": true
+		},
+		{
+			"id": "stickman-survival",
+			"url": "/stickman-survival-web/",
+			"title": "Stickman Survival",
+			"kind": { "fr": "Survie contre des vagues", "en": "Wave survival" },
+			"pitch": {
+				"fr": "Choisis ton stickman et tiens tête à tout le quartier : sorts, objets et boss, vague après vague.",
+				"en": "Pick your stickman and hold off the whole neighbourhood: spells, gear and bosses, wave after wave."
+			},
+			"modes": ["solo", "coop", "duel", "online"],
+			"film": true
+		}
+	]
+}
