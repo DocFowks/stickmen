@@ -2,11 +2,13 @@
 const SAY = {
 	fr: { motto: 'Tous nos jeux de stickmen, à jouer ici.', note: 'Gratuit, sans compte. Tes sauvegardes restent dans ce navigateur.', credits: 'Crédits', close: 'Fermer',
 		font: 'Police Baloo 2, licence OFL', play: 'Jouer', again: 'Reprendre', other: 'English', demo: 'démo', lost: 'La liste des jeux n\'est pas arrivée. Recharge la page.',
-		solo: 'solo', coop: 'coop', duel: 'duel', online: 'en ligne',
+		solo: 'solo', coop: 'coop', duel: 'duel', online: 'en ligne', got_it: 'Compris',
+		home: 'Pour jouer en plein écran : Partager, puis « Sur l\'écran d\'accueil ».',
 		credits_text: 'Jeux, moteur de stickmen et décors faits maison, avec Godot et Blender. Une partie du code, des images et des sons a été faite avec l\'aide d\'une IA ; chaque jeu donne ses crédits.' },
 	en: { motto: 'All our stickman games, playable right here.', note: 'Free, no account. Your saves stay in this browser.', credits: 'Credits', close: 'Close',
 		font: 'Baloo 2 typeface, OFL licence', play: 'Play', again: 'Resume', other: 'Français', demo: 'demo', lost: 'The list of games did not arrive. Reload the page.',
-		solo: 'solo', coop: 'co-op', duel: 'versus', online: 'online',
+		solo: 'solo', coop: 'co-op', duel: 'versus', online: 'online', got_it: 'Got it',
+		home: 'To play full screen: Share, then “Add to Home Screen”.',
 		credits_text: 'Games, stickman engine and scenery made in-house, with Godot and Blender. Some of the code, images and sounds were made with the help of AI; each game lists its credits.' },
 };
 const KEY = 'stickmen'; // ce que la page retient : la langue et le dernier jeu lancé
@@ -15,6 +17,7 @@ const keep = (more) => { Object.assign(kept, more); try { localStorage.setItem(K
 let tongue = kept.tongue in SAY ? kept.tongue : (navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const finger = matchMedia('(hover: none)');
 const list = document.getElementById('boards');
 let games = [];
 
@@ -34,8 +37,14 @@ function board(game) {
 		const film = node('video');
 		Object.assign(film, { muted: true, loop: true, playsInline: true, preload: 'none', src: `img/${game.id}.webm` });
 		cover.append(film);
-		const live = (on) => { if (calm.matches) return; link.classList.toggle('live', on && film.readyState > 2); if (on) film.play().then(() => link.classList.toggle('live', link.matches(':hover, :focus-visible'))).catch(() => {}); else film.pause(); };
-		for (const [name, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) link.addEventListener(name, () => live(on));
+		// À la souris, l'extrait joue sous le pointeur ; au doigt, c'est `watch` qui choisit.
+		link.film = (on) => {
+			if (!on || calm.matches) { film.pause(); link.classList.remove('live'); return; }
+			link.wants = true;
+			film.play().then(() => link.classList.toggle('live', link.wants)).catch(() => {});
+		};
+		const live = (on) => { link.wants = on; link.film(on); };
+		for (const [name, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) link.addEventListener(name, () => { if (!finger.matches) live(on); });
 	}
 	const words = node('div', 'words');
 	const modes = game.modes.map((mode) => say[mode]).join(', ');
@@ -47,6 +56,24 @@ function board(game) {
 	return item;
 }
 
+/** Au doigt, rien ne survole : l'extrait du panneau le mieux en vue joue tout seul, un à la fois, sauf connexion comptée. */
+let eye = null;
+function watch() {
+	eye?.disconnect();
+	if (!finger.matches || navigator.connection?.saveData) return;
+	const links = [...list.querySelectorAll('.board a')].filter((link) => link.film);
+	const seen = new Map();
+	eye = new IntersectionObserver((all) => {
+		for (const one of all) seen.set(one.target, one.intersectionRatio);
+		const best = links.reduce((top, link) => ((seen.get(link) ?? 0) > (seen.get(top) ?? 0) + 0.02 ? link : top), links[0]);
+		for (const link of links) {
+			const on = link === best && seen.get(link) > 0.6;
+			if (on !== (link.wants ?? false)) { link.wants = on; link.film(on); }
+		}
+	}, { threshold: [0, 0.3, 0.6, 0.8, 1] });
+	for (const link of links) eye.observe(link);
+}
+
 function speak() {
 	document.documentElement.lang = tongue;
 	for (const one of document.querySelectorAll('[data-say]')) one.textContent = SAY[tongue][one.dataset.say];
@@ -54,9 +81,15 @@ function speak() {
 	other.textContent = SAY[tongue].other;
 	other.lang = tongue === 'fr' ? 'en' : 'fr';
 	list.replaceChildren(...games.map(board));
+	watch();
 }
 document.querySelector('.tongue').addEventListener('click', () => { tongue = tongue === 'fr' ? 'en' : 'fr'; keep({ tongue }); speak(); });
 document.getElementById('credits-open').addEventListener('click', () => document.getElementById('credits').showModal());
+// iPhone et iPad : la page posée sur l'écran d'accueil s'ouvre sans barre, et les jeux avec elle.
+const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const home = document.querySelector('.home');
+home.hidden = !apple || navigator.standalone === true || kept.home === true;
+document.getElementById('home-close').addEventListener('click', () => { home.hidden = true; keep({ home: true }); });
 addEventListener('pageshow', (event) => { if (event.persisted) speak(); }); // retour d'un jeu : « Reprendre » est à jour
 
 speak();

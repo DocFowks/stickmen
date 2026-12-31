@@ -92,16 +92,55 @@ dialog button { background: var(--paint); color: var(--ink); border: 0; font-wei
 
 @media (min-aspect-ratio: 23/10) { .ground { background-size: cover; } } /* écran très large : la rue ne se répète pas */
 
+/* Comment garder la page sur l'écran d'accueil d'un iPhone : le seul plein écran qu'il accepte. */
+.home { display: flex; align-items: center; gap: 12px; text-shadow: none; background: var(--tar); border: 3px solid var(--ink); border-radius: 8px; padding: 8px 8px 8px 14px; line-height: 1.2; }
+.home[hidden] { display: none; }
+footer .home button { background: var(--paint); color: var(--ink); font-weight: 700; flex: none; }
+footer:has(.home:not([hidden])) .note { display: none; }
+
+/* Téléphone debout, fenêtre étroite : les panneaux l'un sous l'autre, la rue reste derrière et la page défile au pouce. */
 @media (max-width: 760px) {
-	:root { --board: min(82vw, 58vh, 420px); --walk: 21vh; }
-	header { flex-wrap: wrap; gap: 6px 14px; padding: 14px 16px; }
-	.motto { order: 3; flex-basis: 100%; font-size: 1.02rem; }
-	#boards { padding-inline: 9vw; justify-content: flex-start; gap: 7vw; padding-top: 112px; }
-	main { scroll-snap-type: x mandatory; }
-	footer { padding-inline: 16px; font-size: .95rem; }
+	:root { --board: min(100%, 460px); }
+	body { height: auto; min-height: 100dvh; overflow: visible; display: flex; flex-direction: column; background: none; }
+	body::before { content: ""; position: fixed; z-index: -1; inset: 0; background: url("img/street.webp") 50% 100% / auto 100% repeat-x var(--sky); }
+	header { position: static; flex-wrap: wrap; gap: 8px 14px; padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left)); }
+	.plate { font-size: 1.7rem; }
+	.motto { order: 3; flex-basis: 100%; font-size: 1.05rem; }
+	main { position: static; overflow: visible; }
+	.motto { background: rgb(169 198 214 / .82); padding: .1em .5em 0; margin-left: -.1em; border-radius: 6px; flex: 0 1 auto; }
+	.ground { width: auto; height: auto; background: none; }
+	#walkers { display: none; }
+	#boards { height: auto; flex-direction: column; justify-content: flex-start; gap: 34px; padding: 26px max(16px, env(safe-area-inset-right)) 28px max(16px, env(safe-area-inset-left)); }
+	.pitch { min-height: 0; }
+	.play { font-size: 1.35rem; padding: .62em 1.5em .5em; }
+	footer { position: static; margin-top: auto; flex-wrap: wrap; padding: 10px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: rgb(16 24 43 / .86); }
+	footer p { flex: 1 1 200px; }
+	.home { flex-basis: 100%; }
 }
-@media (max-height: 620px) and (min-width: 761px) {
-	:root { --board: clamp(240px, 27vw, 340px); --walk: 15vh; }
-	#boards { padding-top: 76px; } .pitch { display: none; } header { padding-top: 10px; }
+/* Téléphone couché : tout tient sans défiler, trois panneaux de front. */
+@media (max-height: 620px) and (min-width: 621px) and (min-aspect-ratio: 13/10) {
+	:root { --board: min(29vw, 78vh, 340px); --walk: 14vh; }
+	body { height: 100dvh; min-height: 0; overflow: hidden; display: block; }
+	body::before { content: none; }
+	header { position: absolute; flex-wrap: nowrap; padding: 8px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+	.plate { font-size: 1.35rem; } .motto { order: 0; flex-basis: auto; font-size: 1rem; }
+	main { position: absolute; overflow-x: auto; }
+	.ground { width: max-content; height: 100%; background: url("img/street.webp") left 50% bottom 0 / auto 100% repeat-x; }
+	#walkers { display: block; }
+	#boards { height: 100%; flex-direction: row; justify-content: space-evenly; gap: 16px; padding: 62px max(16px, env(safe-area-inset-right)) max(46px, calc(env(safe-area-inset-bottom) + 34px)) max(16px, env(safe-area-inset-left)); }
+	.pitch, .words .kind { display: none; }
+	.words { padding: 8px 12px 10px; } .words h2 { font-size: 1.2rem; }
+	.cover { aspect-ratio: auto; height: max(84px, calc(100dvh - 252px)); max-height: calc(var(--board) * .5625); }
+	.foot { margin-top: 6px; gap: 8px; } .modes { font-size: .85rem; line-height: 1.15; }
+	.play { font-size: 1.1rem; padding: .72em 1.1em .58em; }
+	.board::before, .board::after { top: -16px; height: 30px; }
+	footer { position: absolute; margin: 0; flex-wrap: nowrap; background: none; padding: 0 max(16px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); font-size: .9rem; }
+	footer p { flex: 0 1 auto; }
+	.home { display: none; } footer:has(.home:not([hidden])) .note { display: block; } /* pas la place : le conseil se lit debout */
+}
+@media (pointer: coarse) {
+	.tongue, footer button, dialog button { min-height: 44px; min-width: 44px; }
+	a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+	.board a:hover { transform: none; } .board a:active { transform: scale(.98); }
 }
 @media (prefers-reduced-motion: reduce) { .board a, .cover video { transition: none; } }

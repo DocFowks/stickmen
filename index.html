@@ -6,6 +6,9 @@
 <title>Quartier Bâton : tous nos jeux de stickmen</title>
 <meta name="description" content="Tous nos jeux de stickmen au même endroit, à jouer dans le navigateur, sans compte ni installation.">
 <meta name="theme-color" content="#10182b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quartier Bâton">
 <meta property="og:title" content="Quartier Bâton">
 <meta property="og:description" content="Tous nos jeux de stickmen au même endroit, à jouer dans le navigateur.">
 <meta property="og:type" content="website">
@@ -29,7 +32,8 @@
 	</div>
 </main>
 <footer>
-	<p data-say="note">Gratuit, sans compte. Tes sauvegardes restent dans ce navigateur.</p>
+	<p class="home" hidden><span data-say="home"></span> <button type="button" id="home-close" data-say="got_it">Compris</button></p>
+	<p class="note" data-say="note">Gratuit, sans compte. Tes sauvegardes restent dans ce navigateur.</p>
 	<button type="button" id="credits-open" data-say="credits">Crédits</button>
 </footer>
 <dialog id="credits" aria-labelledby="credits-title">
